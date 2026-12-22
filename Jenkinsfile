@@ -4,7 +4,7 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "student-demo-app"
-        PYTHON = "C:\\Users\kampa\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+        PYTHON = "C:\\Users\\kampa\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
         DOCKER = "C:\\Users\\kampa\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
