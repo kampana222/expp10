@@ -1,22 +1,50 @@
-
 pipeline {
     agent any
 
     environment {
+        REGISTRY = "localhost:5000"
+        IMAGE_NAME = "student-demo-app"
+        PYTHON = "C:\\Users\\kampa\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
         DOCKER = "C:\\Users\\kampa\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
-        stage('Build') {
+        stage('1. Checkout Code') {
             steps {
-                bat '"%DOCKER%" build -t localhost:5000/student-demo-app:latest .'
+                checkout scm
             }
         }
 
-        stage('Push') {
+        stage('2. Application Build & Test') {
             steps {
-                bat '"%DOCKER%" push localhost:5000/student-demo-app:latest'
+                echo "Verifying Python syntax..."
+                bat "\"%PYTHON%\" -m py_compile app.py"
             }
+        }
+
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                echo "Building Docker image..."
+                bat "\"%DOCKER%\" build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
+            }
+        }
+
+        stage('4. Push Image to Registry') {
+            steps {
+                echo "Pushing Docker images..."
+                bat "\"%DOCKER%\" push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+                bat "\"%DOCKER%\" push ${REGISTRY}/${IMAGE_NAME}:latest"
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded! Docker image pushed successfully."
+        }
+
+        failure {
+            echo "Pipeline failed. Check the console output."
         }
     }
 }
